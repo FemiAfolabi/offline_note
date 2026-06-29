@@ -51,3 +51,38 @@ class NoteList extends _$NoteList {
     ref.invalidateSelf();
   }
 }
+
+@riverpod
+class SearchQuery extends _$SearchQuery {
+  @override
+  String build() => ''; // Par défaut, la recherche est vide
+
+  void updateSearch(String newQuery) {
+    state = newQuery;
+  }
+}
+
+@riverpod
+AsyncValue<List<NoteEntity>> filteredNotes(FilteredNotesRef ref) {
+  // 1. On observe la liste originale des notes (issue de la base de données)
+  final notesAsync = ref.watch(noteListProvider);
+
+  // 2. On observe ce que l'utilisateur tape (converti en minuscules pour la recherche)
+  final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+
+  // 3. On retourne la nouvelle liste dérivée grâce à la méthode 'whenData' de AsyncValue
+  return notesAsync.whenData((notes) {
+    if (searchQuery.trim().isEmpty) {
+      return notes; // Si la recherche est vide, on renvoie la liste complète
+    }
+
+    // C'est ici qu'intervient ta méthode where !
+    return notes.where((note) {
+      final titleMatch = note.title.toLowerCase().contains(searchQuery);
+      final contentMatch = note.content.toLowerCase().contains(searchQuery);
+
+      // On conserve la note si le texte est trouvé dans le titre OU le contenu
+      return titleMatch || contentMatch;
+    }).toList();
+  });
+}

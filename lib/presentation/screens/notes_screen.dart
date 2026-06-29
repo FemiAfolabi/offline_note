@@ -12,10 +12,24 @@ class NotesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // 2. On ÉCOUTE (watch) le provider.
     // Dès que la liste change dans le Cerveau, cette ligne redessine l'écran.
-    final notesAsync = ref.watch(noteListProvider);
+    final notesAsync = ref.watch(filteredNotesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes Notes Offline')),
+      appBar: AppBar(
+        title: TextField(
+          decoration: const InputDecoration(
+            hintText: 'Rechercher une note...',
+            border: InputBorder.none,
+            hintStyle: TextStyle(color: Colors.white60),
+          ),
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+          onChanged: (value) {
+            // Ta ligne de commande exacte !
+            ref.read(searchQueryProvider.notifier).updateSearch(value);
+          },
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
       // 3. La magie du .when() de Riverpod
       body: notesAsync.when(
         // État 1 : Les données sont là (Succès)
