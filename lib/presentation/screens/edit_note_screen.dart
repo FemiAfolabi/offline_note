@@ -92,7 +92,7 @@ class _EditNoteScreenState extends ConsumerState<EditNoteScreen> {
             TextFormField(
               controller: _contentController,
               decoration: const InputDecoration(labelText: 'Contenu'),
-              maxLines: 5,
+              maxLines: 20,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Le contenu ne peut pas être vide';
